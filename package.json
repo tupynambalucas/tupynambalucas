@@ -13,7 +13,7 @@
   "type": "module",
   "packageManager": "pnpm@12.6.0",
   "scripts": {
-    "prepare": "husky",
+    "prepare": "lefthook install",
     "generate": "pnpm --filter @profile/renderer generate",
     "renderer:clean": "pnpm --filter @profile/renderer clean",
     "renderer:generate": "pnpm --filter @profile/renderer generate",
@@ -38,9 +38,8 @@
     "eslint-plugin-mdx": "catalog:tooling-stack",
     "eslint-plugin-prettier": "catalog:tooling-stack",
     "eslint-plugin-react-refresh": "catalog:web-stack",
-    "husky": "catalog:",
     "jiti": "catalog:tooling-stack",
-    "lint-staged": "catalog:",
+    "lefthook": "catalog:",
     "prettier": "catalog:tooling-stack",
     "rimraf": "catalog:",
     "tsx": "catalog:",
@@ -48,13 +47,5 @@
     "typescript": "catalog:",
     "typescript-eslint": "catalog:tooling-stack"
   },
-  "prettier": "./.prettierrc.json",
-  "lint-staged": {
-    "**/*.{js,mjs,ts,tsx,mdx}": [
-      "eslint --fix --no-warn-ignored"
-    ],
-    "**/*.{json,yaml,md,css,html}": [
-      "prettier --write"
-    ]
-  }
+  "prettier": "./.prettierrc.json"
 }
