@@ -1,6 +1,14 @@
 # tupynambalucas.dev Agents Context
 
 This document serves as the root context router for AI agents operating in the
+
+## Verification Commands (Commands-First)
+
+```bash
+pnpm --filter @tupynambalucas/profile typecheck
+pnpm --filter @tupynambalucas/profile build
+```
+
 tupynambalucas.dev monorepo.
 
 ## Navigation
@@ -40,10 +48,10 @@ The repository is a lightweight pnpm monorepo with automated document compilatio
 When performing documentation tasks in this monorepo, agents MUST activate the appropriate skill
 by name before beginning:
 
-- **`agent-router-expert`**: MUST be active when creating, updating, or reviewing any `AGENTS.md`
+- **`router-architect`**: MUST be active when creating, updating, or reviewing any `AGENTS.md`
   file anywhere in the monorepo. This skill defines the 3-layer context hierarchy standard,
   `<context-hierarchy>` directive syntax, line budgets, and validation workflow.
-- **`markdown-expert`**: MUST be active when creating, updating, or reviewing any `README.md`,
+- **`readme-architect`**: MUST be active when creating, updating, or reviewing any `README.md`,
   `.md` skill file, or general Markdown document outside the `knowledge-base/` workspace.
 
 These skills are referenced by name only and are resolved by the active agent runtime. Do not
