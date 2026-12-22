@@ -24,7 +24,7 @@ The repository is a lightweight pnpm monorepo with automated document compilatio
 
 - `renderer`: Document generator compiling profile statistics, licenses, and conduct files from SVG templates and GitHub GraphQL API metrics.
 - `assets`: Design tokens, logos, and vector cards consumed by the renderer pipeline.
-- `scripts`: Root automation and Git hook scripts executed via Husky.
+- `scripts`: Root automation and Git hook scripts executed via Lefthook.
 
 ## Scoped Guardrails
 
