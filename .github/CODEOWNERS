@@ -12,7 +12,6 @@
 
 # Infrastructure, CI/CD, and Repository Configurations
 /.github/                                        @tupynambalucas
-/.changeset/                                     @tupynambalucas
 /.vscode/                                        @tupynambalucas
 /package.json                                    @tupynambalucas
 /pnpm-lock.yaml                                  @tupynambalucas
