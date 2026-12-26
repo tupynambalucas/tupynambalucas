@@ -1,11 +1,10 @@
-# @profile/renderer
+# Profile Renderer (`@profile/renderer`)
 
-Dynamic asset generation engine and document compilation workspace for GitHub profile
-statistics, SVG visualization cards, and template compilation.
+Dynamic asset generation engine and document compilation workspace for GitHub profile statistics, SVG visualization cards, and template compilation.
 
 ---
 
-## Directory Layout
+## 1. Directory Layout
 
 - **[src/clients/](./src/clients/)**: GitHub GraphQL and REST API clients ([github.ts](./src/clients/github.ts)) querying user statistics, commit velocity, and repository metadata.
 - **[src/config/](./src/config/)**: Environment configuration loader and runtime parameters in [env.config.ts](./src/config/env.config.ts).
@@ -20,11 +19,11 @@ statistics, SVG visualization cards, and template compilation.
 
 ---
 
-## GitHub Personal Access Token (PAT) Configuration
+## 2. GitHub Personal Access Token (PAT) Configuration
 
 The renderer requires a GitHub Personal Access Token to query the GraphQL API, retrieve commit statistics across contribution years, and push compiled assets in CI/CD.
 
-### 1. Token Creation (Fine-Grained PAT)
+### 2.1 Token Creation (Fine-Grained PAT)
 
 Create a **Fine-Grained Personal Access Token** at [GitHub Settings > Personal Access Tokens > Fine-grained tokens](https://github.com/settings/tokens?type=beta):
 
@@ -43,7 +42,7 @@ Create a **Fine-Grained Personal Access Token** at [GitHub Settings > Personal A
 
 > Note: If using a **Classic Token**, select the `repo`, `read:user`, and `user:email` scopes.
 
-### 2. GitHub Actions Secret Setup
+### 2.2 GitHub Actions Secret Setup
 
 To enable automated runs via [.github/workflows/renderer-generate.yml](../.github/workflows/renderer-generate.yml):
 
@@ -58,7 +57,7 @@ For local development, copy [.env.example](./.env.example) to `.env` and set `RE
 
 ---
 
-## Generated Branch Setup
+## 3. Generated Branch Setup
 
 The compiled statistics cards (`overview.svg`, `languages.svg`, and static brand logos) are served directly from the `generated` branch via GitHub raw content URLs (`https://raw.githubusercontent.com/<OWNER>/<REPO>/generated/cards/...`).
 
@@ -76,13 +75,13 @@ The CI workflow [.github/workflows/renderer-generate.yml](../.github/workflows/r
 
 ---
 
-## Repository and Language Exclusions
+## 4. Repository and Language Exclusions
 
 The renderer allows excluding specific repositories or programming languages from the generated statistics cards using case-insensitive glob patterns.
 
-### Configuration Methods
+### 4.1 Configuration Methods
 
-#### 1. Via Environment Variables (`.env` or CI Secrets)
+#### Via Environment Variables (`.env` or CI Secrets)
 
 Define exclusions in `.env` or in CI workflows as comma-separated values or JSON arrays:
 
@@ -99,7 +98,7 @@ EXCLUDE_LANGS='["HTML", "CSS", "Shell"]'
 EXCLUDE_PRIVATE=true
 ```
 
-#### 2. Via Code Configuration
+#### Via Code Configuration
 
 Directly configure patterns in [src/config/env.config.ts](./src/config/env.config.ts):
 
@@ -113,7 +112,7 @@ export const config = {
 };
 ```
 
-### Glob Matching Rules
+### 4.2 Glob Matching Rules
 
 The glob matcher ([src/utils/glob.ts](./src/utils/glob.ts)) evaluates repository names (`repo.name`) and language names (`lang.name`) with the following semantics:
 
@@ -125,7 +124,7 @@ The glob matcher ([src/utils/glob.ts](./src/utils/glob.ts)) evaluates repository
 
 ---
 
-## Active Pipelines
+## 5. Active Pipelines
 
 - **[readme.pipeline.ts](./src/pipelines/readme/readme.pipeline.ts)**: Fetches repository stats, generates SVG overview and language breakdown cards, and compiles the root [README.md](../README.md).
 - **[conduct.pipeline.ts](./src/pipelines/conduct/conduct.pipeline.ts)**: Compiles the root [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) from central project metadata.
@@ -133,7 +132,7 @@ The glob matcher ([src/utils/glob.ts](./src/utils/glob.ts)) evaluates repository
 
 ---
 
-## Scripts
+## 6. Scripts
 
 Execute from the workspace directory or from root with pnpm filters:
 
