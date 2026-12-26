@@ -1,67 +1,53 @@
 <context-hierarchy>
   <parent src="../AGENTS.md" type="global-rules" />
-  <system-instruction>
-    AGENT: You are operating in the renderer bounded context. If you have not read "../AGENTS.md" in this session, stop now and read it using your file-reading tools before proceeding.
-  </system-instruction>
 </context-hierarchy>
 
-# Bounded Context: renderer
+# Profile Renderer Agent Context Router (`@profile/renderer`)
 
-This workspace (`@profile/renderer`) manages dynamic asset generation and document compilation, generating SVG statistics cards and compiling markdown templates into production documents.
+Layer-2 bounded context router for `@profile/renderer`, the dynamic asset generation and document compilation engine producing GitHub profile SVG statistics cards and templated Markdown documents.
 
----
+## Verification Commands (Commands-First)
 
-## 1. Ubiquitous Language
+```bash
+pnpm --filter @profile/renderer typecheck
+pnpm --filter @profile/renderer lint
+pnpm --filter @profile/renderer generate
+```
 
-| Term       | Definition                                                             | Forbidden Synonyms   |
-| :--------- | :--------------------------------------------------------------------- | :------------------- |
-| `Pipeline` | A registered module executing a single document compilation workflow   | task, job, process   |
-| `Renderer` | An engine compiling metadata and templates into SVG or Markdown output | generator, compiler  |
-| `Template` | A `.template.*` source file containing interpolation placeholders      | source, layout       |
-| `Card`     | A generated SVG file representing a visual GitHub stats visualization  | image, badge, widget |
+## Architectural Boundaries & Ubiquitous Language
 
----
+| Term       | Definition                                                          | Forbidden Synonyms   |
+| :--------- | :------------------------------------------------------------------ | :------------------- |
+| `Pipeline` | Registered module executing a single document compilation workflow  | task, job, process   |
+| `Renderer` | Engine compiling metadata and templates into SVG or Markdown output | generator, compiler  |
+| `Template` | A `*.template.*` source file containing interpolation placeholders  | source, layout       |
+| `Card`     | Generated SVG file representing a visual GitHub stats visualization | image, badge, widget |
 
-## 2. Local Architecture
+- **Design Token Binding**: Text styles, layout dimensions, and palette colors MUST resolve from `@profile/assets`.
+- **Exclusion Filters**: `EXCLUDE_REPOS`, `EXCLUDE_LANGS` (CSV or JSON array globs), and `EXCLUDE_PRIVATE` filter repositories and languages via [`src/utils/glob.ts`](./src/utils/glob.ts).
 
-- **[src/clients/](./src/clients/)**: GitHub API client integrations ([github.ts](./src/clients/github.ts)).
-- **[src/config/](./src/config/)**: Environment variable loader and runtime configuration in [env.config.ts](./src/config/env.config.ts).
-- **[src/pipelines/](./src/pipelines/)**: Pipeline modules executing compilation targets:
-  - [readme.pipeline.ts](./src/pipelines/readme/readme.pipeline.ts): Compiles root [README.md](../README.md) and SVG stats cards.
-  - [conduct.pipeline.ts](./src/pipelines/conduct/conduct.pipeline.ts): Compiles root [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md).
-  - [license.pipeline.ts](./src/pipelines/license/license.pipeline.ts): Compiles root [LICENSE.md](../LICENSE.md).
-- **[src/renderers/](./src/renderers/)**: SVG template compilers ([stats-card.ts](./src/renderers/stats-card.ts)).
-- **[src/schemas/](./src/schemas/)**: Zod validation schemas ([env.schema.ts](./src/schemas/env.schema.ts), [githubstats.schema.ts](./src/schemas/githubstats.schema.ts), [pipeline.schema.ts](./src/schemas/pipeline.schema.ts)).
-- **[src/utils/](./src/utils/)**: String interpolator ([template-fill.ts](./src/utils/template-fill.ts)) and case-insensitive wildcard glob matcher ([glob.ts](./src/utils/glob.ts)).
-- **[src/index.ts](./src/index.ts)**: Orchestration entrypoint.
+## Navigation Table
 
----
+| Structural Unit              | Path                                                           | Responsibility                                                                           |
+| :--------------------------- | :------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| **Package Documentation**    | [`README.md`](./README.md)                                     | PAT setup, orphan `generated` branch runbook, exclusions, and scripts.                   |
+| **Orchestration Entrypoint** | [`src/index.ts`](./src/index.ts)                               | Discovers and executes all registered compilation pipelines.                             |
+| **GitHub API Client**        | [`src/clients/github.ts`](./src/clients/github.ts)             | GraphQL and REST client with retries and backoff handling.                               |
+| **Runtime Config & Schemas** | [`src/config/env.config.ts`](./src/config/env.config.ts)       | Environment loader validated by Zod schemas in [`src/schemas/`](./src/schemas/).         |
+| **Compilation Pipelines**    | [`src/pipelines/`](./src/pipelines/)                           | Modular `readme`, `conduct`, and `license` pipelines ([spec](./references/pipeline.md)). |
+| **SVG Renderers & Utils**    | [`src/renderers/stats-card.ts`](./src/renderers/stats-card.ts) | SVG stats card compiler, interpolator, and glob matcher in [`src/utils/`](./src/utils/). |
 
-## 3. Configuration and Exclusions
+## Operational & Security Guardrails
 
-- **Fine-Grained PAT (`RENDERER_GH_PAT`)**: Mandatory secret with `Contents: read/write`, `Metadata: read-only`, and `Email: read-only` permissions.
-- **Exclusion Filters**: Filter out repositories and languages from statistics cards via case-insensitive wildcard patterns (`*`):
-  - `EXCLUDE_REPOS`: Comma-separated list or JSON array of repository globs (e.g., `*test*, temp-*, sandbox`).
-  - `EXCLUDE_LANGS`: Comma-separated list or JSON array of language globs (e.g., `HTML, CSS, Shell`).
-  - `EXCLUDE_PRIVATE`: Boolean flag (`true` / `false`) to omit private repositories.
+- **Fine-Grained PAT Hygiene**: `RENDERER_GH_PAT` requires `Contents: read/write`, `Metadata: read-only`, and `Email: read-only`; never commit plaintext tokens or `.env` files.
+- **Modular Pipeline Contract**: Every compilation target MUST adhere to [`references/pipeline.md`](./references/pipeline.md) and name source templates `*.template.*`.
+- **Base64 Font Inlining**: Inline base64-encoded Nunito fonts inside generated SVGs to bypass GitHub image sandboxing.
+- **Orphan Branch Prerequisite**: The remote `generated` orphan branch MUST exist to host compiled SVG cards under `cards/`.
 
----
+## Architectural Plans & Dual-Storage Matrix
 
-## 4. Workspace Guardrails
+- Execution plans in `pt-BR` reside under `../.agents/plans/{pending,backlog,completed,superseded}/<slug>/` and are mirrored in `<appDataDir>/brain/<conversation-id>/<slug>/`.
 
-1. **TypeScript Implementation**: The rendering engine MUST be implemented in TypeScript with zero compiler errors.
-2. **Modular Pipelines**: All compilation targets MUST be implemented as independent modules adhering to [references/pipeline.md](./references/pipeline.md).
-3. **Template Suffix**: Source templates MUST use the `*.template.*` naming convention.
-4. **Design Token Binding**: Text styles, layout dimensions, and palette colors MUST resolve directly from `@profile/assets`.
-5. **Base64 Font Inlining**: The Nunito font MUST be base64-encoded and inlined inside generated SVGs to bypass GitHub image sandboxing.
-6. **API Resilience**: The client MUST connect to the GitHub GraphQL API with automated retries and backoff handling.
-7. **Generated Branch Prerequisite**: An orphan branch named `generated` MUST exist in the remote repository to host SVG cards under `cards/` for raw GitHub URL serving.
+## Required Skills
 
----
-
-## 5. Scoped Operations
-
-- `pnpm clean`: Removes all compiled files and incremental build caches.
-- `pnpm generate`: Executes all document and card compilation pipelines locally.
-- `pnpm typecheck`: Executes TypeScript compiler verification with zero emit.
-- `pnpm lint`: Runs ESLint analysis across workspace files.
+- `router-architect`, `readme-architect`, `readme-auditor`, `developer-profile-architect`.

@@ -1,59 +1,41 @@
-# tupynambalucas.dev Agents Context
+# Developer Profile Agent Context Router (`@tupynambalucas/profile`)
 
-This document serves as the root context router for AI agents operating in the
+Layer-1 root context router for `@tupynambalucas/profile` (`tupynambalucas/tupynambalucas`), the special GitHub profile monorepo with automated SVG statistics card rendering and templated Markdown compilation.
 
 ## Verification Commands (Commands-First)
 
 ```bash
-pnpm --filter @tupynambalucas/profile typecheck
-pnpm --filter @tupynambalucas/profile build
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm renderer:generate
 ```
 
-tupynambalucas.dev monorepo.
+## Architectural Boundaries & Ubiquitous Language
 
-## Navigation
+- **Special Profile Display Surface**: Root [`README.md`](./README.md) is rendered verbatim by GitHub on `github.com/tupynambalucas` and compiled from renderer templates; preserve its public profile branding layout.
+- **Workspace Topology**: `renderer/` compiles GitHub GraphQL stats, SVG cards, and root legal/profile documents; `assets/` provides design tokens, brand icons, and vector cards consumed by `@profile/renderer`; `scripts/` holds Lefthook automation.
+- **Orphan Asset Branch**: Compiled SVG cards (`overview.svg`, `languages.svg`) are published to the remote `generated` orphan branch under `cards/` for raw GitHub serving.
 
-- [README.md](./README.md): Serves as the dynamic GitHub Profile view (updated by the `@profile/renderer` workspace) and contains the official developer entry point and technical architecture within a toggleable details block.
-- [.agents](./.agents/AGENTS.md): Authoritative domain for agentic AI configurations, skills, plugins, and repository manipulation scripts.
-- [renderer](./renderer/AGENTS.md): Dynamic asset generator and document compilation engine producing GitHub profile SVG cards and templated Markdown.
-- [assets](./assets/README.md): Design tokens, brand icons, and visual assets for profile cards and documentation.
+## Bounded Context Navigation
 
-## Architecture
+|  Layer  | Structural Unit                    | Context Router                               | Documentation                                | Responsibility                                                                 |
+| :-----: | :--------------------------------- | :------------------------------------------- | :------------------------------------------- | :----------------------------------------------------------------------------- |
+|  **1**  | **Profile Root (`.`)**             | [`AGENTS.md`](./AGENTS.md)                   | [`README.md`](./README.md)                   | Root monorepo orchestration and special GitHub profile display page.           |
+|  **2**  | **Profile Renderer (`renderer/`)** | [`renderer/AGENTS.md`](./renderer/AGENTS.md) | [`renderer/README.md`](./renderer/README.md) | Dynamic SVG stats card renderer and Markdown template compilation engine.      |
+| **Cfg** | **Design Assets (`assets/`)**      | Governed by this router                      | [`assets/README.md`](./assets/README.md)     | Design tokens, brand icons, and visual assets consumed by `@profile/renderer`. |
+| **Cfg** | **Agent Workspace (`.agents/`)**   | [`.agents/AGENTS.md`](./.agents/AGENTS.md)   | [`.agents/AGENTS.md`](./.agents/AGENTS.md)   | Local agent configurations, hooks, and execution plans.                        |
 
-The repository is a lightweight pnpm monorepo with automated document compilation and dynamic GitHub profile stats generation:
+## Operational & Security Guardrails
 
-- `renderer`: Document generator compiling profile statistics, licenses, and conduct files from SVG templates and GitHub GraphQL API metrics.
-- `assets`: Design tokens, logos, and vector cards consumed by the renderer pipeline.
-- `scripts`: Root automation and Git hook scripts executed via Lefthook.
+- **Personal Git Identity**: Commits MUST use `Tupynamba Lucas V. R.` (`tupynambalucas@gmail.com`) signed with `~/.ssh/github_tupynambalucas_ed25519.pub`.
+- **Zero-Plaintext-Secret Invariant**: Never commit `RENDERER_GH_PAT` or `.env` files; use `renderer/.env.example` for local configuration and GitHub Actions Secrets in CI.
+- **No Template Token Leakage**: Hardcode `Tupynambalucas` and `tupynambalucas.dev` in non-templated docs; restrict `%PROJECT_*%` placeholders strictly to `*.template.*` files.
 
-## Scoped Guardrails
+## Architectural Plans & Dual-Storage Matrix
 
-- MUST maintain a strict senior, objective, and technical tone in all communications, logs, and documentation.
-- MUST avoid preambles, introductory chatter, conversational filler, or conclusion summaries in all responses.
-- MUST keep sentences concise, clear, and direct.
-- MUST conduct all conversational chat responses in Brazilian Portuguese (pt-BR).
-- MUST write all code, configuration, technical documentation, commit messages, and Markdown files in English (en-US).
-- MUST NOT use emojis in any conversational response, chat message, technical document, README, or skill file.
-- MUST NOT use placeholders (e.g., TODO, TBD).
-- MUST use relative paths for all Markdown links. Absolute filesystem paths are strictly
-  forbidden.
-- MUST format all files according to Prettier standards (2-space indent, max 100-character
-  line width).
-- MUST hardcode the project name and domain in all `AGENTS.md` and `README.md` files (e.g., `Tupynambalucas`, `tupynambalucas.dev`).
-- MUST NOT use template placeholder tokens like `%PROJECT_DOMAIN%` or `%PROJECT_NAME%` outside of templated assets.
-- **Routing**: When working within a specific bounded context, agents MUST read the local `AGENTS.md` file within that directory before proceeding.
+- Execution plans in `pt-BR` reside under `.agents/plans/{pending,backlog,completed,superseded}/<slug>/` and are mirrored in `<appDataDir>/brain/<conversation-id>/<slug>/`.
 
 ## Required Skills
 
-When performing documentation tasks in this monorepo, agents MUST activate the appropriate skill
-by name before beginning:
-
-- **`router-architect`**: MUST be active when creating, updating, or reviewing any `AGENTS.md`
-  file anywhere in the monorepo. This skill defines the 3-layer context hierarchy standard,
-  `<context-hierarchy>` directive syntax, line budgets, and validation workflow.
-- **`readme-architect`**: MUST be active when creating, updating, or reviewing any `README.md`,
-  `.md` skill file, or general Markdown document outside the `knowledge-base/` workspace.
-
-These skills are referenced by name only and are resolved by the active agent runtime. Do not
-reference skill files by filesystem path, as agents running in isolated container environments
-resolve skills exclusively by their registered name.
+- `router-architect`, `readme-architect`, `readme-auditor`, `developer-profile-architect`, `plan-architect`.
